@@ -1,0 +1,27 @@
+name: Manual EPL arbitrage scan
+
+on:
+  workflow_dispatch:
+    inputs:
+      total_stake:
+        description: "Total stake in your chosen currency, for example 100.00"
+        required: true
+        default: "100.00"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Scan fresh EPL odds
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+          TOTAL_STAKE: ${{ github.event.inputs.total_stake }}
+        run: python3 scripts/scan_arbitrage.py
